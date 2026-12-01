@@ -1,0 +1,26 @@
+{
+  "name": "claude-autoshutdown",
+  "version": "1.0.0",
+  "description": "Sleep or shut down Windows once every running Claude Code task has finished.",
+  "bin": {
+    "claude-autoshutdown": "bin/install.js"
+  },
+  "files": [
+    "bin/"
+  ],
+  "os": [
+    "win32"
+  ],
+  "keywords": [
+    "claude-code",
+    "claude-code-plugin",
+    "windows",
+    "sleep",
+    "shutdown"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nischal-masand/claude-autoshutdown.git"
+  },
+  "homepage": "https://github.com/nischal-masand/claude-autoshutdown"
+}

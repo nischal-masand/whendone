@@ -1,0 +1,352 @@
+<title>Claude Autoshutdown</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="A Claude Code plugin for Windows that sleeps or shuts down the PC once every running task has finished.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: left-aligned hero with an install prompt, beside a looping replay of the real watcher; one section with a scroll-lit statement, the two commands and a prompt ticker. "How it works" opens as a dialog. */
+:root {
+  --bg: #FCFCFD; --surface: #F4F5F7; --fg: #111317; --muted: #5F656D; --faint: #8A9099; --line: #E4E6EA;
+  --accent: #A35A00;
+  --console: #11151B; --console-fg: #D6DDE5; --console-dim: #8590A0; --console-line: #252C36; --led: #F2A93B; --led-off: #3A414B;
+  --shadow: 0 24px 48px -28px rgb(17 19 23 / .35);
+  --f-sans: "Geist", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --r-ctl: 8px; --r-panel: 14px; /* controls 8px, panels 14px, everywhere */
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0C0D0F; --surface: #141518; --fg: #EDEEF0; --muted: #9AA0A9; --faint: #60666F; --line: #23252A;
+    --accent: #F2A93B;
+    --console: #08090B; --console-line: #1E2228;
+    --shadow: 0 24px 48px -28px rgb(0 0 0 / .8);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0C0D0F; --surface: #141518; --fg: #EDEEF0; --muted: #9AA0A9; --faint: #60666F; --line: #23252A;
+  --accent: #F2A93B;
+  --console: #08090B; --console-line: #1E2228;
+  --shadow: 0 24px 48px -28px rgb(0 0 0 / .8);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.6 var(--f-sans); -webkit-font-smoothing: antialiased; }
+p { margin: 0; }
+code { font-family: var(--f-mono); font-size: .92em; }
+.muted { color: var(--muted); }
+.wrap {
+  max-width: 1080px; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; height: 38px; padding: 0 1rem;
+  border-radius: var(--r-ctl); border: 1px solid transparent; font: 500 .875rem/1 var(--f-sans);
+  text-decoration: none; white-space: nowrap; cursor: pointer; transition: transform .25s var(--ease), border-color .2s;
+}
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--fg); color: var(--bg); }
+.btn-ghost { background: transparent; color: var(--fg); border-color: var(--line); }
+.btn-ghost:hover { border-color: var(--faint); }
+.btn-sm { height: 32px; padding: 0 .8rem; font-size: .8125rem; }
+
+/* Nav */
+.nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.brand { font-weight: 600; font-size: .9375rem; letter-spacing: -.01em; color: var(--fg); text-decoration: none; }
+.nav-links { display: flex; gap: 1.5rem; }
+.nav a:not(.brand) { color: var(--muted); font-size: .875rem; text-decoration: none; }
+.nav a:not(.brand):hover { color: var(--fg); }
+
+/* Hero */
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center;
+  gap: clamp(2.5rem, 6vw, 5rem); padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(4rem, 9vw, 7rem);
+}
+.hero-text { display: grid; gap: 1.5rem; justify-items: start; min-width: 0; }
+.hero h1 { margin: 0; font-size: clamp(2.25rem, 4.6vw, 3.25rem); line-height: 1.06; letter-spacing: -.04em; font-weight: 600; }
+.swap { display: inline-grid; color: var(--accent); }
+.swap > span { grid-area: 1 / 1; transition: opacity .7s var(--ease), filter .7s var(--ease); }
+.swap > span:not(.on) { opacity: 0; filter: blur(10px); }
+.lede { font-size: 1.0625rem; color: var(--muted); max-width: 36ch; }
+.prompt {
+  width: max-content; max-width: 100%; display: grid; gap: .5rem; padding: .75rem .75rem .75rem 1rem;
+  border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface);
+}
+.prompt-label { font-size: .75rem; color: var(--muted); }
+.prompt-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .6rem; }
+.prompt-row code { font-size: 13px; overflow-wrap: anywhere; }
+
+/* Watcher replay */
+.demo { display: grid; gap: 12px; min-width: 0; }
+.win { background: var(--console); color: var(--console-fg); border-radius: var(--r-panel); overflow: hidden; box-shadow: var(--shadow); }
+.win-bar {
+  display: flex; align-items: center; justify-content: flex-end; gap: 1rem; padding: 12px 16px;
+  border-bottom: 1px solid var(--console-line); font: 12px/1 var(--f-mono); color: var(--console-dim);
+}
+.power { display: inline-flex; align-items: center; gap: 8px; }
+.power::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--led); transition: background-color .6s; }
+.win-out {
+  margin: 0; padding: 18px 16px 24px; min-height: 18em; font: 13px/1.7 var(--f-mono);
+  white-space: pre-wrap; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; transition: opacity 1.2s ease;
+}
+.think { color: var(--led); }
+.win[data-state="asleep"] .win-out { opacity: .12; }
+.win[data-state="off"] .win-out { opacity: 0; }
+.win[data-state="off"] .power::before { background: var(--led-off); }
+@keyframes breathe { 50% { opacity: .15; } }
+
+/* Use section */
+.sec { padding-block: clamp(4rem, 9vw, 7rem); border-top: 1px solid var(--line); }
+.lit { margin-top: 1.25rem; max-width: 44ch; color: var(--muted); }
+@keyframes lit { from { color: var(--muted); } to { color: var(--fg); } }
+.use { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+.use h2 { margin: 0 0 1.5rem; font-size: clamp(1.75rem, 3.4vw, 2.5rem); line-height: 1.08; letter-spacing: -.035em; font-weight: 600; }
+.cmd { font: 500 clamp(1.0625rem, 1.8vw, 1.25rem)/1.5 var(--f-mono); letter-spacing: -.01em; color: var(--accent); overflow-wrap: anywhere; }
+/* Running text after aiforui.dev: right-aligned 12px mono at 40px rows, a bright band mid-column, long lines fading out to the left */
+.ticker {
+  height: 22rem; overflow: hidden; font: 12px/40px var(--f-mono); white-space: pre;
+  --fade-y: linear-gradient(transparent, rgb(0 0 0 / .32) 12%, rgb(0 0 0 / .43) 24%, rgb(0 0 0 / .66) 38%, #000 50%, rgb(0 0 0 / .66) 62%, rgb(0 0 0 / .43) 76%, rgb(0 0 0 / .32) 88%, transparent);
+  --fade-x: linear-gradient(to right, transparent, #000 45%);
+  -webkit-mask-image: var(--fade-y), var(--fade-x); -webkit-mask-composite: source-in;
+  mask-image: var(--fade-y), var(--fade-x); mask-composite: intersect;
+}
+.ticker ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-end; }
+.ticker li { height: 40px; }
+.ticker .p { color: var(--muted); opacity: .7; }
+.ticker .a { color: var(--faint); }
+.ticker .c { color: var(--accent); }
+@keyframes tick { to { transform: translateY(-50%); } }
+
+/* How it works dialog */
+dialog {
+  padding: 0; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--bg); color: var(--fg);
+  width: min(760px, calc(100% - 32px)); max-height: calc(100dvh - 48px); overflow: auto; box-shadow: var(--shadow);
+}
+dialog::backdrop { background: rgb(12 13 15 / .45); backdrop-filter: blur(3px); }
+.dlg { padding: clamp(1.25rem, 4vw, 2rem); display: grid; gap: 1.75rem; }
+.dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.dlg h2 { margin: 0; font-size: 1.375rem; letter-spacing: -.025em; font-weight: 600; }
+.dlg h3 { margin: 0; font-size: .9375rem; font-weight: 600; }
+.rail { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1.75rem; }
+.rail li { border-top: 1px solid var(--line); padding-top: .9rem; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.rail li:last-child { border-top-color: var(--accent); }
+.rail p { color: var(--muted); font-size: .875rem; }
+.rail .ev { font-size: .8125rem; }
+.rail .ev code { color: var(--fg); }
+.rules { margin: 0; display: grid; gap: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.rules div { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 1rem; font-size: .875rem; }
+.rules dt { font-weight: 600; }
+.rules dd { margin: 0; color: var(--muted); }
+
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; padding-block: 2rem 3rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .8125rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .win[data-state="asleep"] .power::before { animation: breathe 3.6s ease-in-out infinite; }
+  .ticker ul { animation: tick 32s linear infinite; }
+  .ticker:hover ul { animation-play-state: paused; }
+  dialog[open] { animation: pop .35s var(--ease); }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+  @supports (animation-timeline: view()) {
+    .lit span { animation: lit linear both; animation-timeline: view(); animation-range: cover 10% cover 40%; }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .swap > span, .win-out, .power::before, .btn { transition: none; } }
+@media (max-width: 860px) {
+  .hero, .use { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .rail { grid-template-columns: minmax(0, 1fr); }
+  .rules div { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
+}
+</style>
+
+<header class="wrap nav" id="top">
+  <a class="brand" href="#top">Autoshutdown</a>
+  <nav class="nav-links" aria-label="Site">
+    <a href="#how" data-open-how>How it works</a>
+    <a href="https://github.com/nischal-masand/claude-autoshutdown">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div class="hero-text">
+      <h1 aria-label="Sleep or shut down when Claude is done."><span class="swap" aria-hidden="true"><span class="on">Sleep</span><span>Shut down</span></span><br><span aria-hidden="true">when Claude is done.</span></h1>
+      <p class="lede">A Claude Code plugin for Windows. Once every task has finished, it sleeps or shuts down the PC.</p>
+      <div class="prompt">
+        <span class="prompt-label">Run in PowerShell, then restart Claude Code</span>
+        <div class="prompt-row">
+          <code id="install">npx claude-autoshutdown</code>
+          <button class="btn btn-primary btn-sm" type="button" data-copy="install">Copy</button>
+        </div>
+      </div>
+      <a class="btn btn-ghost" href="#how" data-open-how>How it works</a>
+    </div>
+
+    <div class="demo" aria-label="Replay of the watcher window">
+      <div class="win" id="win" data-state="awake">
+        <div class="win-bar"><span class="power" id="power">Awake</span></div>
+<pre class="win-out"><span id="armed">Armed: Sleep once all Claude Code tasks finish.</span>
+<span id="status">[23:41:07] 2 task(s) running...</span>
+<span class="think" id="think">✻ Thinking…</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <section class="wrap sec" id="use">
+    <div class="use">
+      <div class="use-copy">
+        <h2>Send the last prompt.<br>Then lights out.</h2>
+        <p class="cmd">/sleep-when-done</p>
+        <p class="cmd">/shutdown-when-done</p>
+        <p class="lit" id="lit">Type either command in any session, even mid-task. Every Claude Code session finishes first, then a one-minute countdown, then the PC sleeps or shuts down.</p>
+      </div>
+      <div class="ticker" aria-label="Example prompts, each followed by a queued command">
+        <ul id="ticker">
+          <li><span class="p">&gt; fix the flaky checkout tests and open a PR</span><span class="a">  → </span><span class="c">/sleep-when-done</span></li>
+          <li><span class="p">&gt; render the 40 product shots in /assets</span><span class="a">  → </span><span class="c">/shutdown-when-done</span></li>
+          <li><span class="p">&gt; migrate the API client to the new SDK</span><span class="a">  → </span><span class="c">/sleep-when-done</span></li>
+          <li><span class="p">&gt; run the full benchmark suite and write up the results</span><span class="a">  → </span><span class="c">/shutdown-when-done</span></li>
+          <li><span class="p">&gt; refactor the billing module and keep the tests green</span><span class="a">  → </span><span class="c">/sleep-when-done</span></li>
+          <li><span class="p">&gt; generate thumbnails for every video in the archive</span><span class="a">  → </span><span class="c">/shutdown-when-done</span></li>
+          <li><span class="p">&gt; sync the staging database and rerun the migrations</span><span class="a">  → </span><span class="c">/sleep-when-done</span></li>
+          <li><span class="p">&gt; translate the docs site into German</span><span class="a">  → </span><span class="c">/shutdown-when-done</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <span>Claude Autoshutdown</span>
+  <span>A Claude Code plugin for Windows</span>
+</footer>
+
+<dialog id="how" aria-labelledby="how-title" data-lenis-prevent>
+  <div class="dlg">
+    <div class="dlg-head">
+      <h2 id="how-title">How it works</h2>
+      <button class="btn btn-ghost btn-sm" type="button" data-close>Close</button>
+    </div>
+    <p class="muted">Plugin hooks keep a marker file for each session while Claude is working. The watcher checks those markers every two seconds.</p>
+    <ol class="rail">
+      <li>
+        <h3>Waiting</h3>
+        <p>No task has run since you started it. It never acts before it has seen one.</p>
+        <p class="ev"><code>UserPromptSubmit</code> marks a session busy</p>
+      </li>
+      <li>
+        <h3>Running</h3>
+        <p>A marker exists and its transcript changed in the last 30 minutes.</p>
+        <p class="ev"><code>Stop</code>, <code>StopFailure</code> or <code>SessionEnd</code> clears it</p>
+      </li>
+      <li>
+        <h3>Countdown</h3>
+        <p>Nothing is running, so it counts down 60 seconds. A new task sends it back to Running.</p>
+      </li>
+      <li>
+        <h3>Sleep or shut down</h3>
+        <p>Windows suspends, or shuts down without force-closing your apps.</p>
+      </li>
+    </ol>
+    <dl class="rules">
+      <div><dt>Interrupted sessions</dt><dd>Interrupted and crashed sessions never fire <code>Stop</code>. A session whose transcript hasn't changed for 30 minutes counts as finished.</dd></div>
+      <div><dt>Subagents</dt><dd>Subagent logs count as activity, so a long-running subagent keeps the PC awake.</dd></div>
+      <div><dt>Unsaved work</dt><dd>Shutdown doesn't force apps to close. An app with unsaved changes can still stop it.</dd></div>
+      <div><dt>Cancel</dt><dd>Close the watcher window, or press Ctrl+C in it.</dd></div>
+    </dl>
+  </div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Smooth scroll
+  let lenis = null;
+  if (window.Lenis && !reduce) {
+    lenis = new Lenis({ lerp: 0.09 });
+    const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
+    requestAnimationFrame(raf);
+  }
+
+  // How it works dialog
+  const dlg = document.getElementById('how');
+  document.querySelectorAll('[data-open-how]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); dlg.showModal(); lenis?.stop();
+  }));
+  dlg.addEventListener('close', () => lenis?.start());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); }); // backdrop click
+  dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
+
+  // Scroll-lit statement: one span per word, each lit by its own view timeline
+  const lit = document.getElementById('lit');
+  lit.innerHTML = lit.textContent.trim().split(/\s+/).map(w => `<span>${w}</span>`).join(' ');
+
+  // Prompt ticker: a second copy makes the loop seamless
+  const ticker = document.getElementById('ticker');
+  [...ticker.children].forEach(li => { const c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); ticker.append(c); });
+
+  // Watcher replay, looping Sleep then Shutdown
+  const $ = id => document.getElementById(id);
+  const win = $('win'), power = $('power'), armed = $('armed'), status = $('status'), think = $('think');
+  // Claude Code style thinking loader, shown while any session is busy
+  const glyphs = ['·', '✢', '✳', '✶', '✻', '✽', '✻', '✶', '✳', '✢'];
+  const verbs = ['Thinking', 'Pondering', 'Cogitating', 'Noodling', 'Percolating', 'Reticulating', 'Simmering', 'Musing'];
+  let busy = true, tick = 0;
+  const words = [...document.querySelectorAll('.swap > span')];
+  const runs = [
+    { action: 'Sleep', start: 23 * 3600 + 41 * 60 + 7, end: 'asleep', label: 'Asleep' },
+    { action: 'Shutdown', start: 1 * 3600 + 12 * 60 + 44, end: 'off', label: 'Off' },
+  ];
+  const pad = n => String(n).padStart(2, '0');
+  const clock = s => { s %= 86400; return `${pad(s / 3600 | 0)}:${pad((s / 60 | 0) % 60)}:${pad(s % 60)}`; };
+  const setState = (state, label) => { win.dataset.state = state; power.textContent = label; };
+  function frame(run, t, msg, running) {
+    status.textContent = `[${clock(run.start + t)}] ${msg}`;
+    busy = running > 0;
+    if (!busy) think.textContent = '';
+  }
+  function play(i) {
+    const r = runs[i], at = (ms, fn) => setTimeout(fn, ms);
+    words.forEach((w, j) => w.classList.toggle('on', j === i));
+    armed.textContent = `Armed: ${r.action} once all Claude Code tasks finish.`;
+    setState('awake', 'Awake');
+    frame(r, 0, '2 task(s) running...', 2);
+    at(900, () => frame(r, 683, '1 task(s) running...', 1));
+    // The watcher polls every 2 s, so its countdown drops in steps of 2.
+    for (let left = 60; left > 0; left -= 2) at(1800 + (60 - left) * 15, () => frame(r, 1626 + 60 - left, `All tasks done. ${r.action} in ${left}s`, 0));
+    at(3000, () => setState(r.end, r.label));
+    at(5000, () => play(1 - i)); // 5 s per action
+  }
+  if (!reduce) {
+    setTimeout(() => play(0), 900);
+    setInterval(() => {
+      if (busy) think.textContent = `${glyphs[tick % glyphs.length]} ${verbs[(tick / 6 | 0) % verbs.length]}…`;
+      tick++;
+    }, 120);
+  }
+
+  // Copy buttons
+  function selectText(el) { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
+    const code = $(b.dataset.copy);
+    const label = t => { b.textContent = t; setTimeout(() => { b.textContent = 'Copy'; }, 1600); };
+    const fallback = () => { selectText(code); label('Selected'); };
+    if (navigator.clipboard) navigator.clipboard.writeText(code.textContent).then(() => label('Copied'), fallback);
+    else fallback();
+  }));
+})();
+</script>

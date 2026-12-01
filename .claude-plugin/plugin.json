@@ -1,0 +1,5 @@
+{
+  "name": "autoshutdown",
+  "version": "1.0.0",
+  "description": "Sleep or shut down Windows once every running Claude Code task has finished."
+}

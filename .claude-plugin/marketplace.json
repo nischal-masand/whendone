@@ -1,0 +1,12 @@
+{
+  "name": "autoshutdown",
+  "description": "Local marketplace for the autoshutdown plugin.",
+  "owner": { "name": "nischal-masand" },
+  "plugins": [
+    {
+      "name": "autoshutdown",
+      "description": "Sleep or shut down Windows once every running Claude Code task has finished.",
+      "source": "./"
+    }
+  ]
+}
