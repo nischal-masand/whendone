@@ -1,5 +1,5 @@
 {
   "name": "whendone",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Sleep or shut down Windows once every running Claude Code task has finished."
 }

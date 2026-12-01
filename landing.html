@@ -216,7 +216,7 @@ dialog::backdrop { background: rgb(12 13 15 / .45); backdrop-filter: blur(3px); 
     <div class="demo" aria-label="Replay of the watcher window">
       <div class="win" id="win" data-state="awake">
         <div class="win-bar"><span class="power" id="power">Awake</span></div>
-<pre class="win-out"><span id="armed">Armed: Sleep once all Claude Code tasks finish.</span>
+<pre class="win-out"><span id="activated">Activated: Sleep once all Claude Code tasks finish.</span>
 <span id="status">[23:41:07] 2 task(s) running...</span>
 <span class="think" id="think">✻ Thinking…</span></pre>
       </div>
@@ -272,7 +272,7 @@ dialog::backdrop { background: rgb(12 13 15 / .45); backdrop-filter: blur(3px); 
       </li>
       <li>
         <h3>Countdown</h3>
-        <p>Nothing is running, so it counts down 60 seconds. A new task sends it back to Running.</p>
+        <p>Nothing is running, so it counts down 30 seconds. A new task sends it back to Running.</p>
       </li>
       <li>
         <h3>Sleep or shut down</h3>
@@ -320,7 +320,7 @@ dialog::backdrop { background: rgb(12 13 15 / .45); backdrop-filter: blur(3px); 
 
   // Watcher replay, looping Sleep then Shutdown
   const $ = id => document.getElementById(id);
-  const win = $('win'), power = $('power'), armed = $('armed'), status = $('status'), think = $('think');
+  const win = $('win'), power = $('power'), activated = $('activated'), status = $('status'), think = $('think');
   // Claude Code style thinking loader, shown while any session is busy
   const glyphs = ['·', '✢', '✳', '✶', '✻', '✽', '✻', '✶', '✳', '✢'];
   const verbs = ['Thinking', 'Pondering', 'Cogitating', 'Noodling', 'Percolating', 'Reticulating', 'Simmering', 'Musing'];
@@ -341,12 +341,12 @@ dialog::backdrop { background: rgb(12 13 15 / .45); backdrop-filter: blur(3px); 
   function play(i) {
     const r = runs[i], at = (ms, fn) => setTimeout(fn, ms);
     words.forEach((w, j) => w.classList.toggle('on', j === i));
-    armed.textContent = `Armed: ${r.action} once all Claude Code tasks finish.`;
+    activated.textContent = `Activated: ${r.action} once all Claude Code tasks finish.`;
     setState('awake', 'Awake');
     frame(r, 0, '2 task(s) running...', 2);
     at(900, () => frame(r, 683, '1 task(s) running...', 1));
     // The watcher polls every 2 s, so its countdown drops in steps of 2.
-    for (let left = 60; left > 0; left -= 2) at(1800 + (60 - left) * 15, () => frame(r, 1626 + 60 - left, `All tasks done. ${r.action} in ${left}s`, 0));
+    for (let left = 30; left > 0; left -= 2) at(1800 + (30 - left) * 30, () => frame(r, 1626 + 30 - left, `All tasks done. ${r.action} in ${left}s`, 0));
     at(3000, () => setState(r.end, r.label));
     at(5000, () => play(1 - i)); // 5 s per action
   }

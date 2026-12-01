@@ -3,7 +3,7 @@
 #   You run:                 autoshutdown.ps1 -Action Sleep|Shutdown [-DryRun]
 param(
     [ValidateSet('Sleep', 'Shutdown', 'busy', 'idle')] [string]$Action = 'Sleep',
-    [int]$CountdownSeconds = 60,
+    [int]$CountdownSeconds = 30,
     [int]$StaleMinutes = 30,
     [switch]$DryRun
 )
@@ -31,7 +31,7 @@ function Get-Running {
     }
 }
 
-Write-Host "Armed: $Action once all Claude Code tasks finish. Press Ctrl+C or close this window to cancel."
+Write-Host "Activated: $Action once all Claude Code tasks finish. Press Ctrl+C or close this window to cancel."
 $seen = $false; $idleSince = $null
 while ($true) {
     $n = @(Get-Running).Count

@@ -36,7 +36,7 @@ try {
     Assert-True ($p.WaitForExit(10000)) 'interrupted task (stale transcript) counts as finished'
 
     $p = Start-Watcher 'never'; $procs += $p
-    Assert-True (-not $p.WaitForExit(6000)) 'watcher never fires if no task ran since arming'
+    Assert-True (-not $p.WaitForExit(6000)) 'watcher never fires if no task ran since activation'
     Write-Host 'ALL PASSED'
 }
 finally {
