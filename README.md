@@ -1,4 +1,4 @@
-# Claude Autoshutdown (Windows)
+# whendone (Windows)
 
 A Claude Code plugin that puts the PC to sleep or shuts it down once every running Claude Code task has finished.
 
@@ -10,20 +10,20 @@ A Claude Code plugin that puts the PC to sleep or shuts it down once every runni
 
 ## Install
 ```powershell
-npx claude-autoshutdown
+npx whendone
 ```
 Then restart Claude Code. The command adds this repo as a plugin marketplace and installs the plugin from it.
 
 Without npm, run these instead:
 ```powershell
-claude plugin marketplace add nischal-masand/claude-autoshutdown
-claude plugin install autoshutdown@autoshutdown
+claude plugin marketplace add nischal-masand/whendone
+claude plugin install whendone@whendone
 ```
 
-To work on a local copy, add the folder itself as the marketplace (`claude plugin marketplace add <path>`). The plugin runs from a copy in `~/.claude/plugins/cache`, so after editing files, bump `version` in `.claude-plugin/plugin.json` and run `claude plugin update autoshutdown@autoshutdown`.
+To work on a local copy, add the folder itself as the marketplace (`claude plugin marketplace add <path>`). The plugin runs from a copy in `~/.claude/plugins/cache`, so after editing files, bump `version` in `.claude-plugin/plugin.json` and run `claude plugin update whendone@whendone`.
 
 ## Use
-- In any Claude Code session: `/sleep-when-done` or `/shutdown-when-done`. You can queue it behind a running task in the same session.
+- In any Claude Code session: `/whendone-sleep` or `/whendone-shutdown`. You can queue it behind a running task in the same session.
 - Or double-click **Sleep when done.cmd** / **Shutdown when done.cmd** in this folder.
 - To cancel, close the watcher window or press Ctrl+C in it.
 

@@ -1,4 +1,4 @@
-<title>Claude Autoshutdown</title>
+<title>whendone</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="A Claude Code plugin for Windows that sleeps or shuts down the PC once every running task has finished.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -172,10 +172,10 @@ dialog::backdrop { background: rgb(12 13 15 / .45); backdrop-filter: blur(3px); 
 </style>
 
 <header class="wrap nav" id="top">
-  <a class="brand" href="#top">Autoshutdown</a>
+  <a class="brand" href="#top">whendone</a>
   <nav class="nav-links" aria-label="Site">
     <a href="#how" data-open-how>How it works</a>
-    <a href="https://github.com/nischal-masand/claude-autoshutdown">GitHub</a>
+    <a href="https://github.com/nischal-masand/whendone">GitHub</a>
   </nav>
 </header>
 
@@ -187,7 +187,7 @@ dialog::backdrop { background: rgb(12 13 15 / .45); backdrop-filter: blur(3px); 
       <div class="prompt">
         <span class="prompt-label">Run in PowerShell, then restart Claude Code</span>
         <div class="prompt-row">
-          <code id="install">npx claude-autoshutdown</code>
+          <code id="install">npx whendone</code>
           <button class="btn btn-primary btn-sm" type="button" data-copy="install">Copy</button>
         </div>
       </div>
@@ -208,20 +208,20 @@ dialog::backdrop { background: rgb(12 13 15 / .45); backdrop-filter: blur(3px); 
     <div class="use">
       <div class="use-copy">
         <h2>Send the last prompt.<br>Then lights out.</h2>
-        <p class="cmd">/sleep-when-done</p>
-        <p class="cmd">/shutdown-when-done</p>
+        <p class="cmd">/whendone-sleep</p>
+        <p class="cmd">/whendone-shutdown</p>
         <p class="lit" id="lit">Type either command in any session, even mid-task. Every Claude Code session finishes first, then a one-minute countdown, then the PC sleeps or shuts down.</p>
       </div>
       <div class="ticker" aria-label="Example prompts, each followed by a queued command">
         <ul id="ticker">
-          <li><span class="p">&gt; fix the flaky checkout tests and open a PR</span><span class="a">  → </span><span class="c">/sleep-when-done</span></li>
-          <li><span class="p">&gt; render the 40 product shots in /assets</span><span class="a">  → </span><span class="c">/shutdown-when-done</span></li>
-          <li><span class="p">&gt; migrate the API client to the new SDK</span><span class="a">  → </span><span class="c">/sleep-when-done</span></li>
-          <li><span class="p">&gt; run the full benchmark suite and write up the results</span><span class="a">  → </span><span class="c">/shutdown-when-done</span></li>
-          <li><span class="p">&gt; refactor the billing module and keep the tests green</span><span class="a">  → </span><span class="c">/sleep-when-done</span></li>
-          <li><span class="p">&gt; generate thumbnails for every video in the archive</span><span class="a">  → </span><span class="c">/shutdown-when-done</span></li>
-          <li><span class="p">&gt; sync the staging database and rerun the migrations</span><span class="a">  → </span><span class="c">/sleep-when-done</span></li>
-          <li><span class="p">&gt; translate the docs site into German</span><span class="a">  → </span><span class="c">/shutdown-when-done</span></li>
+          <li><span class="p">&gt; fix the flaky checkout tests and open a PR</span><span class="a">  → </span><span class="c">/whendone-sleep</span></li>
+          <li><span class="p">&gt; render the 40 product shots in /assets</span><span class="a">  → </span><span class="c">/whendone-shutdown</span></li>
+          <li><span class="p">&gt; migrate the API client to the new SDK</span><span class="a">  → </span><span class="c">/whendone-sleep</span></li>
+          <li><span class="p">&gt; run the full benchmark suite and write up the results</span><span class="a">  → </span><span class="c">/whendone-shutdown</span></li>
+          <li><span class="p">&gt; refactor the billing module and keep the tests green</span><span class="a">  → </span><span class="c">/whendone-sleep</span></li>
+          <li><span class="p">&gt; generate thumbnails for every video in the archive</span><span class="a">  → </span><span class="c">/whendone-shutdown</span></li>
+          <li><span class="p">&gt; sync the staging database and rerun the migrations</span><span class="a">  → </span><span class="c">/whendone-sleep</span></li>
+          <li><span class="p">&gt; translate the docs site into German</span><span class="a">  → </span><span class="c">/whendone-shutdown</span></li>
         </ul>
       </div>
     </div>
@@ -229,7 +229,7 @@ dialog::backdrop { background: rgb(12 13 15 / .45); backdrop-filter: blur(3px); 
 </main>
 
 <footer class="wrap foot">
-  <span>Claude Autoshutdown</span>
+  <span>whendone</span>
   <span>A Claude Code plugin for Windows</span>
 </footer>
 

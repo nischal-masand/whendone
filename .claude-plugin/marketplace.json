@@ -1,10 +1,10 @@
 {
-  "name": "autoshutdown",
-  "description": "Local marketplace for the autoshutdown plugin.",
+  "name": "whendone",
+  "description": "Marketplace for the whendone plugin.",
   "owner": { "name": "nischal-masand" },
   "plugins": [
     {
-      "name": "autoshutdown",
+      "name": "whendone",
       "description": "Sleep or shut down Windows once every running Claude Code task has finished.",
       "source": "./"
     }

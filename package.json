@@ -1,9 +1,9 @@
 {
-  "name": "claude-autoshutdown",
+  "name": "whendone",
   "version": "1.0.0",
   "description": "Sleep or shut down Windows once every running Claude Code task has finished.",
   "bin": {
-    "claude-autoshutdown": "bin/install.js"
+    "whendone": "bin/install.js"
   },
   "files": [
     "bin/"
@@ -20,7 +20,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nischal-masand/claude-autoshutdown.git"
+    "url": "git+https://github.com/nischal-masand/whendone.git"
   },
-  "homepage": "https://github.com/nischal-masand/claude-autoshutdown"
+  "homepage": "https://github.com/nischal-masand/whendone"
 }

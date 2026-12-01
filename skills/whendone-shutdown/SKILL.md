@@ -1,5 +1,5 @@
 ---
-name: shutdown-when-done
+name: whendone-shutdown
 description: "Shut down the PC once every running Claude Code task has finished (Windows)."
 disable-model-invocation: true
 ---

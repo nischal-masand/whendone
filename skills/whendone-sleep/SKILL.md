@@ -1,5 +1,5 @@
 ---
-name: sleep-when-done
+name: whendone-sleep
 description: "Put the PC to sleep once every running Claude Code task has finished (Windows)."
 disable-model-invocation: true
 ---

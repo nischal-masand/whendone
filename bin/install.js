@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// One-command install: npx claude-autoshutdown
+// One-command install: npx whendone
 // Adds this repo as a Claude Code plugin marketplace, then installs the plugin from it.
 const { spawnSync } = require('node:child_process');
 
@@ -12,7 +12,7 @@ if (run('claude --version', true) !== 0) {
 }
 
 // Fails harmlessly when the marketplace was added before; the install below still runs.
-run('claude plugin marketplace add nischal-masand/claude-autoshutdown');
-if (run('claude plugin install autoshutdown@autoshutdown') !== 0) process.exit(1);
+run('claude plugin marketplace add nischal-masand/whendone');
+if (run('claude plugin install whendone@whendone') !== 0) process.exit(1);
 
-console.log('\nInstalled. Restart Claude Code, then type /sleep-when-done or /shutdown-when-done in any session.');
+console.log('\nInstalled. Restart Claude Code, then type /whendone-sleep or /whendone-shutdown in any session.');
