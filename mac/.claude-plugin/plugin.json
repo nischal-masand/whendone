@@ -1,0 +1,5 @@
+{
+  "name": "whendone-mac",
+  "version": "1.0.0",
+  "description": "Sleep or shut down a Mac once every running Claude Code task has finished."
+}

@@ -1,0 +1,17 @@
+{
+  "description": "Marks Claude Code sessions as working or finished for the sleep/shutdown-when-done watcher",
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "/bin/sh", "args": ["${CLAUDE_PLUGIN_ROOT}/whendone.sh", "busy"], "async": true, "timeout": 30 }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "/bin/sh", "args": ["${CLAUDE_PLUGIN_ROOT}/whendone.sh", "idle"], "async": true, "timeout": 30 }] }
+    ],
+    "StopFailure": [
+      { "hooks": [{ "type": "command", "command": "/bin/sh", "args": ["${CLAUDE_PLUGIN_ROOT}/whendone.sh", "idle"], "async": true, "timeout": 30 }] }
+    ],
+    "SessionEnd": [
+      { "hooks": [{ "type": "command", "command": "/bin/sh", "args": ["${CLAUDE_PLUGIN_ROOT}/whendone.sh", "idle"], "async": true, "timeout": 30 }] }
+    ]
+  }
+}

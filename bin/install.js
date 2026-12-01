@@ -13,6 +13,8 @@ if (run('claude --version', true) !== 0) {
 
 // Fails harmlessly when the marketplace was added before; the install below still runs.
 run('claude plugin marketplace add nischal-masand/whendone');
-if (run('claude plugin install whendone@whendone') !== 0) process.exit(1);
+// One plugin per system: their hooks call PowerShell on Windows and sh on a Mac
+const plugin = process.platform === 'darwin' ? 'whendone-mac' : 'whendone';
+if (run(`claude plugin install ${plugin}@whendone`) !== 0) process.exit(1);
 
 console.log('\nInstalled. Restart Claude Code, then type /whendone-sleep or /whendone-shutdown in any session.');
