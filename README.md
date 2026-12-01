@@ -2,6 +2,8 @@
 
 A Claude Code plugin that puts the PC to sleep or shuts it down once every running Claude Code task has finished.
 
+Website: https://whendone.vercel.app
+
 ## How it works
 - Plugin hooks mark each session as running when you send a prompt (`UserPromptSubmit`) and as finished when Claude stops (`Stop`, `StopFailure` for API errors, `SessionEnd`). The markers live in `%LOCALAPPDATA%\claude-autoshutdown`.
 - When you arm it, a watcher window waits until no session is running, then counts down 60 s and acts. If a task starts again during the countdown, it goes back to waiting.
