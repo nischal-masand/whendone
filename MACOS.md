@@ -49,7 +49,7 @@ MacBook with Apple silicon, macOS 27.0.1, Claude Code 2.1.317, whendone-mac 1.1.
 | 3. Busy files | Pass | One file per working chat in `~/Library/Application Support/whendone`, gone once its reply finished. Chats that were already open before the install also started writing them. |
 | 4. Watcher, box, sleep | Pass | The watcher waited for both chats that were working, then the box came up on top, counting down every second, with **Sleep now** as the highlighted default. The Mac slept at zero (`pmset -g log`: "Software Sleep"). |
 | 4. Cancel in the box | Pass (4 Dec) | Clicking Cancel kept the Mac on. But with Cancel first, no button was blue and Return did nothing: macOS gives a button named Cancel the Escape key and no button Return. Fixed: Cancel now gets Return (blue default) and a hidden helper keeps Escape. |
-| 4. New prompt during the countdown | Not tried | |
+| 4. New prompt during the countdown | Pass (4 Dec) | Sending Claude a message while the box was counting closed the box at once. The watcher went back to waiting, and the box came back after the reply. |
 | 5. Close the Terminal window | Pass | The box closed, the watcher and `caffeinate` stopped, and the Mac stayed on. |
 | 6. `/whendone-shutdown` | Skipped | Not tried yet, so the System Events prompt is unchecked too. |
 | 7. `/whendone-sleep push` | To do | This Mac has no GitHub sign-in. The stand-in remote from step 7 is set up at `~/push-test`. |
