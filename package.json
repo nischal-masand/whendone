@@ -1,7 +1,7 @@
 {
   "name": "whendone",
-  "version": "1.0.1",
-  "description": "Sleep or shut down Windows once every running Claude Code task has finished.",
+  "version": "1.1.0",
+  "description": "Sleep or shut down Windows or a Mac once every running Claude Code task has finished.",
   "bin": {
     "whendone": "bin/install.js"
   },
@@ -9,12 +9,14 @@
     "bin/"
   ],
   "os": [
-    "win32"
+    "win32",
+    "darwin"
   ],
   "keywords": [
     "claude-code",
     "claude-code-plugin",
     "windows",
+    "macos",
     "sleep",
     "shutdown"
   ],

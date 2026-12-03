@@ -1,6 +1,6 @@
 {
   "name": "whendone",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Sleep or shut down Windows once every running Claude Code task has finished.",
   "author": {
     "name": "Nischal Masand",

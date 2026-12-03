@@ -1,12 +1,19 @@
 {
   "name": "whendone",
-  "description": "Marketplace for the whendone plugin.",
-  "owner": { "name": "nischal-masand" },
+  "description": "Marketplace for the whendone plugins (Windows and macOS).",
+  "owner": {
+    "name": "nischal-masand"
+  },
   "plugins": [
     {
       "name": "whendone",
       "description": "Sleep or shut down Windows once every running Claude Code task has finished.",
       "source": "./"
+    },
+    {
+      "name": "whendone-mac",
+      "description": "Sleep or shut down a Mac once every running Claude Code task has finished.",
+      "source": "./mac"
     }
   ]
 }

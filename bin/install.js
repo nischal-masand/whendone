@@ -11,8 +11,14 @@ if (run('claude --version', true) !== 0) {
   process.exit(1);
 }
 
-// Fails harmlessly when the marketplace was added before; the install below still runs.
+// Fails harmlessly when the marketplace was added before; the update then fetches its latest version.
 run('claude plugin marketplace add nischal-masand/whendone');
-if (run('claude plugin install whendone@whendone') !== 0) process.exit(1);
+run('claude plugin marketplace update whendone');
+// One plugin per system: their hooks call PowerShell on Windows and sh on a Mac
+const plugin = process.platform === 'darwin' ? 'whendone-mac' : 'whendone';
+if (run(`claude plugin install ${plugin}@whendone`) !== 0) process.exit(1);
+// Running npx whendone again also upgrades an older install (a no-op when it is current)
+run(`claude plugin update ${plugin}@whendone`);
 
 console.log('\nInstalled. Restart Claude Code, then type /whendone-sleep or /whendone-shutdown in any session.');
+console.log('Add push to save your work to git first: /whendone-sleep push');
