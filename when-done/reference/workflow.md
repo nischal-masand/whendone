@@ -9,7 +9,7 @@ The skill that sent you here gave you three things: the **action** (sleep or shu
 Read the arguments:
 
 - Git choice: `push` = commit and push. `commit` = commit only. `no-git`, `nogit` or `skip` = leave git alone.
-- Countdown: a number such as `30`, `90s` or `2m`. Default 60 seconds.
+- Countdown: a number such as `45`, `90s` or `2m`. Default 30 seconds.
 - `test` or `dry-run`: do everything, but end with a test run that does not really sleep or shut down. Pass `--dry-run` to power.sh.
 - Anything else is a task to finish first.
 
@@ -20,7 +20,7 @@ If no git choice was given, check the working folder with `git rev-parse --is-in
 
 If the action is **shutdown**, run `POWER check` now while the user is still here. The first time, macOS may ask to let the app control "System Events". If it prints NOT_ALLOWED, tell the user in one line how to allow it, and that the Mac will sleep instead of shutting down until they do.
 
-Then tell the user in one short line what will happen, for example: "Got it. When I'm done I'll commit and push, then your Mac will sleep after a 60-second countdown you can cancel."
+Then tell the user in one short line what will happen, for example: "Got it. When I'm done I'll commit and push, then your Mac will sleep after a 30-second countdown you can cancel."
 
 ## 2. Finish the work
 

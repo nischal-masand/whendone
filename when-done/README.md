@@ -13,7 +13,7 @@ Type one of these in Claude Code, either with a task or after one:
 | `/when-done:sleep push` | Commit and push, then sleep. No questions. |
 | `/when-done:sleep commit` | Commit only (no push), then sleep |
 | `/when-done:shutdown no-git` | Leave git alone, just shut down |
-| `/when-done:sleep push 2m` | Two-minute countdown instead of one |
+| `/when-done:sleep push 2m` | Two-minute countdown instead of 30 seconds |
 | `/when-done:sleep test` | Practice run: does everything except the actual sleep |
 
 You can also add the task itself: `/when-done:sleep push fix the broken links on the about page`.
@@ -22,7 +22,7 @@ Claude asks any questions right away, while you're still there. After that it wo
 
 ## The countdown
 
-When Claude is done, a small box appears: "Your Mac will sleep in 60 seconds", counting down every second, with a **Cancel** button. Click Cancel to keep the Mac on, or tell Claude "cancel".
+When Claude is done, a small box appears: "Your Mac will sleep in 30 seconds", counting down every second, with a **Cancel** button. Click Cancel to keep the Mac on, or tell Claude "cancel".
 
 ## Git
 

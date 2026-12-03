@@ -1,8 +1,8 @@
 #!/bin/bash
 # when-done: put this Mac to sleep or shut it down after a countdown you can cancel.
 #
-#   power.sh sleep    [--delay 60] [--dry-run]   start the countdown, then sleep
-#   power.sh shutdown [--delay 60] [--dry-run]   start the countdown, then shut down
+#   power.sh sleep    [--delay 30] [--dry-run]   start the countdown, then sleep
+#   power.sh shutdown [--delay 30] [--dry-run]   start the countdown, then shut down
 #   power.sh cancel                              stop a countdown that is running
 #   power.sh status                              is a countdown running?
 #   power.sh check                               can this Mac be shut down from here?
@@ -166,7 +166,7 @@ cmd="${1:-}"
 
 case "$cmd" in
   sleep|shutdown)
-    delay=60 dry=0
+    delay=30 dry=0
     while [ $# -gt 0 ]; do
       case "$1" in
         --delay)   delay="$(parse_delay "${2:-}")" || { echo "Bad --delay value: ${2:-}" >&2; exit 2; }; shift 2 ;;
