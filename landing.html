@@ -394,11 +394,11 @@ dialog::backdrop { background: rgb(12 13 15 / .45); backdrop-filter: blur(3px); 
     activated.textContent = `Activated: ${r.action} once all Claude Code tasks finish.`;
     setState('awake', 'Awake');
     frame(r, 0, '2 task(s) running...', 2);
-    at(900, () => frame(r, 683, '1 task(s) running...', 1));
+    at(650, () => frame(r, 683, '1 task(s) running...', 1));
     // The watcher polls every 2 s, so its countdown drops in steps of 2.
-    for (let left = 30; left > 0; left -= 2) at(1800 + (30 - left) * 30, () => frame(r, 1626 + 30 - left, `All tasks done. ${r.action} in ${left}s`, 0));
-    at(3000, () => setState(r.end, r.label));
-    at(5000, () => play(1 - i)); // 5 s per action
+    for (let left = 30; left > 0; left -= 2) at(1250 + (30 - left) * 30, () => frame(r, 1626 + 30 - left, `All tasks done. ${r.action} in ${left}s`, 0));
+    at(2400, () => setState(r.end, r.label));
+    at(3500, () => play(1 - i)); // 3.5 s per action
   }
   if (!reduce) {
     setTimeout(() => play(0), 900);
