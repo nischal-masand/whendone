@@ -1,6 +1,6 @@
 # whendone for macOS
 
-**Status:** built in `mac/` (plugin `whendone-mac`). The self-check passes in Git Bash; GitHub Actions runs it on real macOS on every push. Tested by hand on a real Mac on 3 Dec 2026: steps 1–5 and 8 pass, steps 6 and 7 are still to do. See [Results on a real Mac](#results-on-a-real-mac-3-dec-2026).
+**Status:** built in `mac/` (plugin `whendone-mac`). The self-check passes in Git Bash; GitHub Actions runs it on real macOS on every push. Tested by hand on a real Mac on 3 and 4 Dec 2026: every step passes. See [Results on a real Mac](#results-on-a-real-mac-3-dec-2026).
 
 ## Test it on your Mac
 
@@ -51,8 +51,8 @@ MacBook with Apple silicon, macOS 27.0.1, Claude Code 2.1.317, whendone-mac 1.1.
 | 4. Cancel in the box | Pass (4 Dec) | Clicking Cancel kept the Mac on. But with Cancel first, no button was blue and Return did nothing: macOS gives a button named Cancel the Escape key and no button Return. Fixed: Cancel now gets Return (blue default) and a hidden helper keeps Escape. |
 | 4. New prompt during the countdown | Pass (4 Dec) | Sending Claude a message while the box was counting closed the box at once. The watcher went back to waiting, and the box came back after the reply. |
 | 5. Close the Terminal window | Pass | The box closed, the watcher and `caffeinate` stopped, and the Mac stayed on. |
-| 6. `/whendone-shutdown` | Skipped | Not tried yet, so the System Events prompt is unchecked too. |
-| 7. `/whendone-sleep push` | To do | This Mac has no GitHub sign-in. The stand-in remote from step 7 is set up at `~/push-test`. |
+| 6. `/whendone-shutdown` | Pass (4 Dec) | Reported by you: the System Events prompt appeared once, and the Mac shut down after the countdown. |
+| 7. `/whendone-sleep push` | Pass (4 Dec) | Reported by you: run against the stand-in remote at `~/push-test`; Claude committed and pushed, then the watcher started. |
 | 8. Double-click the launcher | Pass | `Sleep when done.command` opened the watcher: "Waiting for a Claude task to start...". |
 
 Notes:
