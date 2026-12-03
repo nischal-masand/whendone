@@ -6,7 +6,7 @@ Website: https://whendone.vercel.app
 
 ## How it works
 - Plugin hooks mark each session as running when you send a prompt (`UserPromptSubmit`) and as finished when Claude stops (`Stop`, `StopFailure` for API errors, `SessionEnd`). The markers live in `%LOCALAPPDATA%\claude-autoshutdown` on Windows and in `~/Library/Application Support/whendone` on a Mac.
-- When you activate it, a watcher window waits until no session is running, then counts down 30 s and acts. If a task starts again during the countdown, it goes back to waiting.
+- When you activate it, a watcher window waits until no session is running, then counts down 30 s and acts. If a task starts again during the countdown, it goes back to waiting. On Windows the countdown shows in a box that stays on top, with **Sleep now** (or **Shut down now**) and **Cancel**.
 - A session whose transcript hasn't changed for 30 min counts as finished. This catches interrupted or crashed sessions, which never fire `Stop`.
 - It only acts after it has seen at least one task running since you activated it. Activating from inside Claude counts that session too, so activating with nothing else running sleeps the computer about 30 seconds later.
 
@@ -30,9 +30,9 @@ To work on a local copy, add the folder itself as the marketplace (`claude plugi
 ## Use
 - In any Claude Code session: `/whendone-sleep` or `/whendone-shutdown`. You can queue it behind a running task in the same session.
 - Or double-click **Sleep when done** / **Shutdown when done**: the `.cmd` files in this folder on Windows, the `.command` files in `mac/` on a Mac.
-- To cancel, close the watcher window or press Ctrl+C in it.
+- To cancel, click **Cancel** in the countdown box (Windows), close the watcher window, or press Ctrl+C in it.
 
-Windows options: `autoshutdown.ps1 -Action Sleep|Shutdown -CountdownSeconds 30 -StaleMinutes 30 -DryRun`
+Windows options: `autoshutdown.ps1 -Action Sleep|Shutdown -CountdownSeconds 30 -StaleMinutes 30 -DryRun -NoDialog` (`-NoDialog` keeps the countdown in the console)
 
 Mac options: `mac/whendone.sh sleep|shutdown [--dry-run]`, with `WHENDONE_COUNTDOWN=30` and `WHENDONE_STALE_MINUTES=30` in the environment.
 

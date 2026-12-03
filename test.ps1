@@ -11,9 +11,10 @@ $json = @{ session_id = 'abc'; transcript_path = $transcript } | ConvertTo-Json 
 
 function Invoke-Hook($verb) { $json | powershell -NoProfile -ExecutionPolicy Bypass -File $script $verb }
 function Assert-True($cond, $what) { if (-not $cond) { throw "FAIL: $what" }; Write-Host "ok: $what" }
-function Start-Watcher($name) {
-    Start-Process powershell -PassThru -NoNewWindow -RedirectStandardOutput "$tmp\$name.txt" -ArgumentList `
-        '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$script`"", '-Action', 'Sleep', '-DryRun', '-CountdownSeconds', '2', '-StaleMinutes', '1'
+function Start-Watcher($name, [int]$countdown = 2, [switch]$dialog) {
+    $a = '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$script`"", '-Action', 'Sleep', '-DryRun', '-CountdownSeconds', $countdown, '-StaleMinutes', '1'
+    if (-not $dialog) { $a += '-NoDialog' }
+    Start-Process powershell -PassThru -NoNewWindow -RedirectStandardOutput "$tmp\$name.txt" -ArgumentList $a
 }
 
 $procs = @()
@@ -34,6 +35,18 @@ try {
     $old = (Get-Date).AddMinutes(-5)
     (Get-Item $marker).LastWriteTime = $old; (Get-Item $transcript).LastWriteTime = $old
     Assert-True ($p.WaitForExit(10000)) 'interrupted task (stale transcript) counts as finished'
+
+    # Countdown box (or, with no desktop, the console fallback): a task starting again stops the countdown
+    Invoke-Hook busy
+    $p = Start-Watcher 'dialog' 10 -dialog; $procs += $p
+    Assert-True (-not $p.WaitForExit(3000)) 'watcher with the countdown box sees the running task'
+    Invoke-Hook idle
+    Start-Sleep -Seconds 4
+    Invoke-Hook busy
+    Assert-True (-not $p.WaitForExit(9000)) 'a task starting again closes the countdown box'
+    Invoke-Hook idle
+    Assert-True ($p.WaitForExit(18000)) 'countdown box ends the wait when its time runs out'
+    Assert-True ((Get-Content "$tmp\dialog.txt" -Raw) -match 'DRY RUN: would Sleep') 'countdown box run does not act'
 
     $p = Start-Watcher 'never'; $procs += $p
     Assert-True (-not $p.WaitForExit(6000)) 'watcher never fires if no task ran since activation'
