@@ -1,6 +1,6 @@
 # whendone for macOS
 
-**Status:** built in `mac/` (plugin `whendone-mac`). The self-check passes in Git Bash; GitHub Actions runs it on real macOS on every push. It still needs a hands-on test on a real Mac, below.
+**Status:** built in `mac/` (plugin `whendone-mac`). The self-check passes in Git Bash; GitHub Actions runs it on real macOS on every push. Tested by hand on a real Mac on 3 Dec 2026: steps 1–5 and 8 pass, steps 6 and 7 are still to do. See [Results on a real Mac](#results-on-a-real-mac-3-dec-2026).
 
 ## Test it on your Mac
 
@@ -24,6 +24,28 @@ The Mac version is on the branch `mac-version` until it passes this test, so the
 8. Double-click `Sleep when done.command` in `~/whendone/mac` in Finder: the same Terminal window opens.
 
 Tell Claude what you saw at each step, especially anything that differs.
+
+## Results on a real Mac (3 Dec 2026)
+
+MacBook with Apple silicon, macOS 27.0.1, Claude Code 2.1.317, whendone-mac 1.1.0.
+
+| Step | Result | What we saw |
+| --- | --- | --- |
+| 1. Clone and install | Pass | Installed 1.1.0 from `~/whendone`. The `.command` files and scripts kept their executable bit in the installed copy. |
+| 2. Self-check | Pass | `sh mac/test.sh` ended with `ALL PASSED` (12 checks, about 50 s). The countdown box showed on screen once during it. |
+| 3. Busy files | Pass | One file per working chat in `~/Library/Application Support/whendone`, gone once its reply finished. Chats that were already open before the install also started writing them. |
+| 4. Watcher, box, sleep | Pass | The watcher waited for both chats that were working, then the box came up on top, counting down every second, with **Sleep now** as the highlighted default. The Mac slept at zero (`pmset -g log`: "Software Sleep"). |
+| 4. Cancel in the box | Not checked on its own | One run ended without sleeping, but we didn't note whether Cancel or closing the window stopped it. |
+| 4. New prompt during the countdown | Not tried | |
+| 5. Close the Terminal window | Pass | The box closed, the watcher and `caffeinate` stopped, and the Mac stayed on. |
+| 6. `/whendone-shutdown` | Skipped | Not tried yet, so the System Events prompt is unchecked too. |
+| 7. `/whendone-sleep push` | To do | This Mac has no GitHub sign-in. A practice project with a local stand-in remote is set up for it. |
+| 8. Double-click the launcher | Pass | `Sleep when done.command` opened the watcher: "Waiting for a Claude task to start...". |
+
+Notes:
+
+- A key press or trackpad touch in the first couple of seconds after the screen goes dark wakes the Mac straight back up. That is macOS, not the watcher.
+- The Mac also sleeps on its own when the lid is closed, whatever the watcher is doing.
 
 ---
 
