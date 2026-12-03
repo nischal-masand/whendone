@@ -1,6 +1,6 @@
 <title>whendone</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="A Claude Code plugin for Windows and macOS that sleeps or shuts down the computer once every running task has finished.">
+<meta name="description" content="A Claude Code plugin that sleeps or shuts down your Mac or PC once every running task has finished.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
@@ -229,7 +229,7 @@ dialog::backdrop { background: rgb(12 13 15 / .45); backdrop-filter: blur(3px); 
   <div class="wrap hero">
     <div class="hero-text">
       <h1 class="rise" style="--i:0" aria-label="Sleep or shut down when Claude is done."><span class="swap" aria-hidden="true"><span class="on">Sleep</span><span>Shut down</span></span><br><span aria-hidden="true">when Claude is done.</span></h1>
-      <p class="lede rise" style="--i:1">A Claude Code plugin for Windows and macOS. Once every task has finished, it sleeps or shuts down the computer.</p>
+      <p class="lede rise" style="--i:1">A Claude Code plugin. Once every task has finished, it sleeps or shuts down your Mac or PC.</p>
       <div class="get rise" style="--i:2">
         <div class="pill">
           <code id="install">npx whendone</code>
@@ -260,7 +260,7 @@ dialog::backdrop { background: rgb(12 13 15 / .45); backdrop-filter: blur(3px); 
         <h2>Send the last prompt.<br>Then lights out.</h2>
         <p class="cmd">/whendone-sleep</p>
         <p class="cmd">/whendone-shutdown</p>
-        <p class="lit" id="lit">Type either command in any session, even mid-task. Every Claude Code session finishes first, then a 30-second countdown, then the computer sleeps or shuts down.</p>
+        <p class="lit" id="lit">Type either command in any session, even mid-task. Every Claude Code session finishes first, then a 30-second countdown, then your Mac or PC sleeps or shuts down.</p>
       </div>
       <div class="ticker" aria-label="Example prompts, each followed by a queued command">
         <ul id="ticker">
@@ -311,12 +311,12 @@ dialog::backdrop { background: rgb(12 13 15 / .45); backdrop-filter: blur(3px); 
       </li>
       <li>
         <h3>Sleep or shut down</h3>
-        <p>The computer sleeps, or shuts down without force-closing your apps.</p>
+        <p>Your Mac or PC sleeps, or shuts down without force-closing your apps.</p>
       </li>
     </ol>
     <dl class="rules">
       <div><dt>Interrupted sessions</dt><dd>Interrupted and crashed sessions never fire <code>Stop</code>. A session whose transcript hasn't changed for 30 minutes counts as finished.</dd></div>
-      <div><dt>Subagents</dt><dd>Subagent logs count as activity, so a long-running subagent keeps the computer awake.</dd></div>
+      <div><dt>Subagents</dt><dd>Subagent logs count as activity, so a long-running subagent keeps your Mac or PC awake.</dd></div>
       <div><dt>Unsaved work</dt><dd>Shutdown doesn't force apps to close. An app with unsaved changes can still stop it.</dd></div>
       <div><dt>Cancel</dt><dd>Close the watcher window, or press Ctrl+C in it.</dd></div>
       <div><dt>On a Mac</dt><dd>The watcher opens in Terminal and keeps the Mac from dozing off while tasks run. The first shutdown asks once to let Terminal control System Events.</dd></div>
