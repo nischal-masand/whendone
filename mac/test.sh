@@ -42,6 +42,10 @@ if command -v osascript >/dev/null 2>&1; then
   [ "$r" = cancel ] && ok 'Cancel button cancels' || fail "Cancel button cancels (got: $r)"
   r=$(osascript -l JavaScript "$here/countdown.js" sleep 5 'Sleep now' '' go 2>/dev/null)
   [ "$r" = go ] && ok 'Sleep now button goes' || fail "Sleep now button goes (got: $r)"
+  r=$(osascript -l JavaScript "$here/countdown.js" sleep 5 'Sleep now' '' return 2>/dev/null)
+  [ "$r" = cancel ] && ok 'Return cancels (Cancel is the default)' || fail "Return cancels (got: $r)"
+  r=$(osascript -l JavaScript "$here/countdown.js" sleep 5 'Sleep now' '' escape 2>/dev/null)
+  [ "$r" = cancel ] && ok 'Escape cancels' || fail "Escape cancels (got: $r)"
 fi
 
 sh "$here/whendone.sh" sleep --dry-run >/dev/null & p=$!

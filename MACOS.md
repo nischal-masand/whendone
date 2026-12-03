@@ -22,10 +22,10 @@ The Mac version is on the branch `mac-version` until it passes this test, so the
    claude plugin install whendone-mac@whendone
    ```
    Restart Claude Code. The second line makes your commits in this folder use your private GitHub address.
-2. Optional dry run first, which never sleeps the Mac: `sh ~/whendone/mac/test.sh` should end with `ALL PASSED`. Two countdown boxes flash up and close by themselves; that is the test clicking Cancel and Sleep now.
+2. Optional dry run first, which never sleeps the Mac: `sh ~/whendone/mac/test.sh` should end with `ALL PASSED`. Four countdown boxes flash up and close by themselves; that is the test clicking Cancel and Sleep now, then pressing Return and Escape.
 3. Send Claude a prompt. While it works, `ls ~/Library/"Application Support"/whendone` shows one file; once the reply is done, it is gone.
 4. Start a longer task, then type `/whendone-sleep` in that session. A Terminal window opens with "Activated: Sleep once all Claude Code tasks finish." and shows "1 task(s) running...". When the task is done, a box appears on top: "Your Mac will sleep in 30 seconds", counting down, with **Sleep now** and **Cancel**. The Mac sleeps when it reaches zero.
-   - **Cancel** is the highlighted default, so pressing Return cancels too. Click it: the Mac stays on and the watcher stops.
+   - **Cancel** is the highlighted (blue) default, so pressing Return or Escape cancels too. Click it: the Mac stays on and the watcher stops.
    - Send Claude another prompt while the box is counting: the box closes and the watcher waits again.
 5. Close the Terminal window during a countdown: nothing happens (that is the cancel).
 6. `/whendone-shutdown`: macOS asks once to let Terminal control System Events. Allow it, and the Mac shuts down after the countdown. With an unsaved document open, the app should be able to stop the shutdown.
@@ -40,7 +40,7 @@ Tell Claude what you saw at each step, especially anything that differs.
 
 ## Results on a real Mac (3 Dec 2026)
 
-MacBook with Apple silicon, macOS 27.0.1, Claude Code 2.1.317, whendone-mac 1.1.0.
+MacBook with Apple silicon, macOS 27.0.1, Claude Code 2.1.317, whendone-mac 1.1.0. Retested on 4 Dec after updating with `git pull` and reinstalling: the update steps worked, and the self-check passed all 16 checks.
 
 | Step | Result | What we saw |
 | --- | --- | --- |
@@ -48,11 +48,11 @@ MacBook with Apple silicon, macOS 27.0.1, Claude Code 2.1.317, whendone-mac 1.1.
 | 2. Self-check | Pass | `sh mac/test.sh` ended with `ALL PASSED` (12 checks, about 50 s). The countdown box showed on screen once during it. |
 | 3. Busy files | Pass | One file per working chat in `~/Library/Application Support/whendone`, gone once its reply finished. Chats that were already open before the install also started writing them. |
 | 4. Watcher, box, sleep | Pass | The watcher waited for both chats that were working, then the box came up on top, counting down every second, with **Sleep now** as the highlighted default. The Mac slept at zero (`pmset -g log`: "Software Sleep"). |
-| 4. Cancel in the box | Not checked on its own | One run ended without sleeping, but we didn't note whether Cancel or closing the window stopped it. |
+| 4. Cancel in the box | Pass (4 Dec) | Clicking Cancel kept the Mac on. But with Cancel first, no button was blue and Return did nothing: macOS gives a button named Cancel the Escape key and no button Return. Fixed: Cancel now gets Return (blue default) and a hidden helper keeps Escape. |
 | 4. New prompt during the countdown | Not tried | |
 | 5. Close the Terminal window | Pass | The box closed, the watcher and `caffeinate` stopped, and the Mac stayed on. |
 | 6. `/whendone-shutdown` | Skipped | Not tried yet, so the System Events prompt is unchecked too. |
-| 7. `/whendone-sleep push` | To do | This Mac has no GitHub sign-in. A practice project with a local stand-in remote is set up for it. |
+| 7. `/whendone-sleep push` | To do | This Mac has no GitHub sign-in. The stand-in remote from step 7 is set up at `~/push-test`. |
 | 8. Double-click the launcher | Pass | `Sleep when done.command` opened the watcher: "Waiting for a Claude task to start...". |
 
 Notes:
