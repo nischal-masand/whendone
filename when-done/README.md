@@ -24,6 +24,8 @@ Claude asks any questions right away, while you're still there. After that it wo
 
 When Claude is done, a small box appears: "Your Mac will sleep in 30 seconds", counting down every second, with a **Cancel** button. Click Cancel to keep the Mac on, or tell Claude "cancel".
 
+**Backup if Claude gets stuck.** Claude starts the sleep or shut down itself at the end, so a question or a permission prompt partway through would otherwise leave the Mac on all night. A backup is armed as soon as the questions at the start are answered: if Claude writes nothing for 30 minutes, the same countdown starts anyway. Cancel works the same way.
+
 ## Git
 
 - Commits everything on the branch you're on, with a message describing the work.

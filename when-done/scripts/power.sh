@@ -3,13 +3,17 @@
 #
 #   power.sh sleep    [--delay 30] [--dry-run]   start the countdown, then sleep
 #   power.sh shutdown [--delay 30] [--dry-run]   start the countdown, then shut down
-#   power.sh cancel                              stop a countdown that is running
-#   power.sh status                              is a countdown running?
+#   power.sh backup <sleep|shutdown> [--idle 30m] [--delay 30] [--dry-run]
+#                     arm a backup: if Claude writes nothing for 30 min (stuck on a
+#                     question or a permission prompt), start the countdown anyway
+#   power.sh cancel                              stop a countdown or backup
+#   power.sh status                              is a countdown or backup running?
 #   power.sh check                               can this Mac be shut down from here?
 #
 # The countdown runs in the background, so the command returns at once and
 # Claude can finish its reply. A dialog shows the countdown with a Cancel button.
-# --delay takes seconds (90), or 90s / 2m. --dry-run does everything except the
+# --delay takes seconds (90), or 90s / 2m. --idle takes minutes (30), or 30m / 1h.
+# A new countdown replaces a backup. --dry-run does everything except the
 # final sleep or shut down. Log: ~/Library/Logs/when-done.log
 
 set -u
@@ -23,14 +27,15 @@ mkdir -p "$STATE_DIR" "$(dirname "$LOG_FILE")"
 
 log() { printf '%s  %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >>"$LOG_FILE"; }
 
-# Prints "pid action deadline" if a countdown is running, else returns 1.
+# Prints "pid action deadline kind" if a countdown or backup is running, else returns 1.
+# kind is countdown (deadline = epoch seconds) or backup (deadline = idle minutes).
 pending() {
   [ -f "$PID_FILE" ] || return 1
-  local pid action deadline
-  read -r pid action deadline <"$PID_FILE" || return 1
+  local pid action deadline kind
+  read -r pid action deadline kind <"$PID_FILE" || return 1
   if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null &&
-     ps -p "$pid" -o command= 2>/dev/null | grep -q 'power.sh __worker'; then
-    echo "$pid $action $deadline"
+     ps -p "$pid" -o command= 2>/dev/null | grep -Eq 'power.sh __(worker|backup)'; then
+    echo "$pid $action $deadline ${kind:-countdown}"
     return 0
   fi
   rm -f "$PID_FILE"
@@ -58,6 +63,38 @@ parse_delay() {
   case "$n" in ''|*[!0-9]*) return 1;; esac
   [ "$n" -lt 3 ] && n=3
   echo "$n"
+}
+
+parse_minutes() {
+  local v="$1" n m=1
+  case "$v" in
+    *h) n="${v%h}"; m=60 ;;
+    *m) n="${v%m}" ;;
+    *)  n="$v" ;;
+  esac
+  case "$n" in ''|*[!0-9]*) return 1;; esac
+  n=$((n * m)); [ "$n" -lt 1 ] && n=1
+  echo "$n"
+}
+
+PROJECTS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects"
+
+# ---------------------------------------------------------------- backup watcher
+# Claude writes its transcript (PROJECTS/**/*.jsonl) while it works. If nothing has
+# been written for the idle time, Claude is stuck (usually waiting for an answer or
+# a permission), so start the countdown anyway rather than leave the Mac on all night.
+backup_worker() {
+  local action="$1" delay="$2" dry="$3" idle="$4" poll="${WHEN_DONE_POLL:-30}"
+  trap 'log "Backup stopped."; exit 0' TERM INT
+  log "Backup armed: $(verb "$action") if Claude is quiet for ${idle} min$([ "$dry" = 1 ] && echo ' (test run)')."
+  while :; do
+    sleep "$poll" & wait $!
+    [ -d "$PROJECTS" ] || continue  # never act on a missing folder
+    [ -n "$(find "$PROJECTS" -type f -name '*.jsonl' -mmin -"$idle" 2>/dev/null | head -n 1)" ] && continue
+    log "Backup: no Claude activity for ${idle} min, starting the countdown."
+    echo "$$ $action $(( $(date +%s) + delay )) countdown" >"$PID_FILE"
+    exec /bin/bash "$SELF" __worker "$action" "$delay" "$dry"
+  done
 }
 
 DIALOG_SCRIPT='on run argv
@@ -175,12 +212,33 @@ case "$cmd" in
         *) echo "Unknown option: $1" >&2; exit 2 ;;
       esac
     done
-    cancel_pending && log "Replaced an earlier countdown."
+    cancel_pending && log "Replaced an earlier countdown or backup."
     nohup /bin/bash "$SELF" __worker "$cmd" "$delay" "$dry" >>"$LOG_FILE" 2>&1 &
-    echo "$! $cmd $(( $(date +%s) + delay ))" >"$PID_FILE"
+    echo "$! $cmd $(( $(date +%s) + delay )) countdown" >"$PID_FILE"
     note=""; [ "$dry" = 1 ] && note=" (test run, nothing will happen)"
     echo "Scheduled: Mac will $(verb "$cmd") in ${delay}s$note."
     echo "To stop it: click Cancel in the dialog, or run: bash \"$SELF\" cancel"
+    ;;
+  backup)
+    action="${1:-}"; [ $# -gt 0 ] && shift
+    case "$action" in sleep|shutdown) ;; *) echo "Usage: power.sh backup <sleep|shutdown> [--idle 30m] [--delay 30] [--dry-run]" >&2; exit 2 ;; esac
+    delay=30 idle=30 dry=0
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --delay) delay="$(parse_delay "${2:-}")" || { echo "Bad --delay value: ${2:-}" >&2; exit 2; }; shift 2 ;;
+        --idle)  idle="$(parse_minutes "${2:-}")" || { echo "Bad --idle value: ${2:-}" >&2; exit 2; }; shift 2 ;;
+        --dry-run) dry=1; shift ;;
+        *) echo "Unknown option: $1" >&2; exit 2 ;;
+      esac
+    done
+    if [ ! -d "$PROJECTS" ]; then
+      echo "NOT_ARMED: no Claude transcripts in $PROJECTS, so the backup can't tell when Claude is stuck."
+      exit 1
+    fi
+    cancel_pending && log "Replaced an earlier countdown or backup."
+    nohup /bin/bash "$SELF" __backup "$action" "$delay" "$dry" "$idle" >>"$LOG_FILE" 2>&1 &
+    echo "$! $action $idle backup" >"$PID_FILE"
+    echo "Backup armed: if Claude writes nothing for ${idle} min, the Mac will $(verb "$action") after a ${delay}s countdown$([ "$dry" = 1 ] && echo ' (test run)')."
     ;;
   cancel)
     if cancel_pending; then echo "Cancelled. The Mac will stay on."; else echo "Nothing to cancel."; fi
@@ -188,8 +246,12 @@ case "$cmd" in
   status)
     if info="$(pending)"; then
       set -- $info
-      left=$(( $3 - $(date +%s) )); [ "$left" -lt 0 ] && left=0
-      echo "Pending: $(verb "$2") in about ${left}s."
+      if [ "$4" = backup ]; then
+        echo "Backup armed: the Mac will $(verb "$2") if Claude is quiet for $3 min."
+      else
+        left=$(( $3 - $(date +%s) )); [ "$left" -lt 0 ] && left=0
+        echo "Pending: $(verb "$2") in about ${left}s."
+      fi
     else
       echo "Nothing pending."
     fi
@@ -206,8 +268,11 @@ case "$cmd" in
   __worker)
     worker "$@"
     ;;
+  __backup)
+    backup_worker "$@"
+    ;;
   *)
-    sed -n '2,13p' "$SELF" | sed 's/^# \{0,1\}//'
+    sed -n '2,/^$/p' "$SELF" | sed 's/^# \{0,1\}//'
     exit 2
     ;;
 esac

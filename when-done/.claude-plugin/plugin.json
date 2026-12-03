@@ -1,6 +1,6 @@
 {
   "name": "when-done",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Sleep or shut down your Mac when Claude finishes the work, with an optional git commit and push first.",
   "author": { "name": "Nischal Masand" },
   "keywords": ["macos", "sleep", "shutdown", "git", "overnight"]

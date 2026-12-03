@@ -20,7 +20,15 @@ If no git choice was given, check the working folder with `git rev-parse --is-in
 
 If the action is **shutdown**, run `POWER check` now while the user is still here. The first time, macOS may ask to let the app control "System Events". If it prints NOT_ALLOWED, tell the user in one line how to allow it, and that the Mac will sleep instead of shutting down until they do.
 
-Then tell the user in one short line what will happen, for example: "Got it. When I'm done I'll commit and push, then your Mac will sleep after a 30-second countdown you can cancel."
+Then arm the backup, once every question is answered:
+
+```
+POWER backup <sleep|shutdown> --delay <seconds>
+```
+
+Add `--dry-run` for a test. If you later stop partway, waiting on a question, a permission prompt or anything else, and nothing is written for 30 minutes, the backup starts the countdown anyway. Step 4 replaces it. If it prints NOT_ARMED, carry on and mention it in the final summary.
+
+Then tell the user in one short line what will happen, for example: "Got it. When I'm done I'll commit and push, then your Mac will sleep after a 30-second countdown you can cancel. If I get stuck for 30 minutes, it sleeps anyway."
 
 ## 2. Finish the work
 
@@ -52,7 +60,7 @@ Make this your last tool call:
 POWER <sleep|shutdown> --delay <seconds>
 ```
 
-Add `--dry-run` for a test. It returns at once. A dialog then counts down with a Cancel button, and the Mac sleeps or shuts down when it runs out. If shut down is blocked (no permission, or an app with an unsaved document says no), the Mac sleeps instead. Everything is logged in `~/Library/Logs/when-done.log`.
+Add `--dry-run` for a test. It returns at once and replaces the backup. A dialog then counts down with a Cancel button, and the Mac sleeps or shuts down when it runs out. If shut down is blocked (no permission, or an app with an unsaved document says no), the Mac sleeps instead. Everything is logged in `~/Library/Logs/when-done.log`.
 
 ## 5. Final message
 
@@ -62,4 +70,4 @@ Write this straight away so it is on screen before the countdown ends. Keep it s
 - Git: the commit (short hash, branch), whether it was pushed, and any files left out. Or "git skipped" with the reason.
 - "Your Mac will <sleep / shut down> in <N> seconds. Click Cancel in the dialog to stop it, or tell me 'cancel'."
 
-If the user later says cancel, run `POWER cancel`. `POWER status` shows whether a countdown is running.
+If the user later says cancel, run `POWER cancel`: it stops the countdown or the backup. `POWER status` shows which one is running.

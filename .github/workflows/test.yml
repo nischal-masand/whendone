@@ -6,6 +6,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sh mac/test.sh
+      - run: sh when-done/test.sh
   windows:
     runs-on: windows-latest
     steps:
