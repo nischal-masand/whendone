@@ -36,6 +36,14 @@ hook idle
 exits_within $p 18 && ok 'countdown box ends the wait when its time runs out' || fail 'countdown box ends the wait when its time runs out'
 grep -q 'DRY RUN: would sleep' "$HOME/box.txt" && ok 'countdown box run does not act' || fail 'countdown box run does not act'
 
+# The box's own buttons, clicked by countdown.js's test hook (macOS only)
+if command -v osascript >/dev/null 2>&1; then
+  r=$(osascript -l JavaScript "$here/countdown.js" sleep 5 'Sleep now' '' cancel 2>/dev/null)
+  [ "$r" = cancel ] && ok 'Cancel button cancels' || fail "Cancel button cancels (got: $r)"
+  r=$(osascript -l JavaScript "$here/countdown.js" sleep 5 'Sleep now' '' go 2>/dev/null)
+  [ "$r" = go ] && ok 'Sleep now button goes' || fail "Sleep now button goes (got: $r)"
+fi
+
 sh "$here/whendone.sh" sleep --dry-run >/dev/null & p=$!
 exits_within $p 6 && fail 'never fires without a task' || ok 'never fires without a task'
 kill $p 2>/dev/null || true
