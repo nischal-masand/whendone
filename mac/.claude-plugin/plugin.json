@@ -1,5 +1,10 @@
 {
   "name": "whendone-mac",
-  "version": "1.0.0",
-  "description": "Sleep or shut down a Mac once every running Claude Code task has finished."
+  "version": "1.1.0",
+  "description": "Sleep or shut down a Mac once every running Claude Code task has finished.",
+  "author": {
+    "name": "Nischal Masand",
+    "url": "https://github.com/nischal-masand"
+  },
+  "license": "MIT"
 }

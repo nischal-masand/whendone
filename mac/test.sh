@@ -2,7 +2,7 @@
 # Self-check: drives the hooks and a --dry-run watcher in a temp HOME.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
-export HOME=$(mktemp -d) WHENDONE_COUNTDOWN=2 WHENDONE_STALE_MINUTES=1
+export HOME=$(mktemp -d) WHENDONE_COUNTDOWN=2 WHENDONE_STALE_MINUTES=1 WHENDONE_NODIALOG=1
 t="$HOME/abc.jsonl"; echo '{}' >"$t"
 json="{\"session_id\":\"abc\",\"transcript_path\":\"$t\",\"hook_event_name\":\"Stop\"}"
 hook() { printf '%s' "$json" | sh "$here/whendone.sh" "$1"; }
@@ -25,6 +25,16 @@ exits_within $p 4 && fail 'watcher sees the running task' || ok 'watcher sees th
 old=$(date -v-5M +%Y%m%d%H%M 2>/dev/null || date -d '-5 min' +%Y%m%d%H%M)
 touch -t "$old" "$marker" "$t"
 exits_within $p 10 && ok 'stale transcript counts as finished' || fail 'stale transcript counts as finished'
+
+# Countdown box (or, with no screen, the console fallback): a task starting again stops the countdown
+hook busy
+WHENDONE_NODIALOG= WHENDONE_COUNTDOWN=10 sh "$here/whendone.sh" sleep --dry-run >"$HOME/box.txt" & p=$!
+exits_within $p 3 && fail 'watcher with the countdown box sees the running task' || ok 'watcher with the countdown box sees the running task'
+hook idle; sleep 4; hook busy
+exits_within $p 9 && fail 'a task starting again closes the countdown box' || ok 'a task starting again closes the countdown box'
+hook idle
+exits_within $p 18 && ok 'countdown box ends the wait when its time runs out' || fail 'countdown box ends the wait when its time runs out'
+grep -q 'DRY RUN: would sleep' "$HOME/box.txt" && ok 'countdown box run does not act' || fail 'countdown box run does not act'
 
 sh "$here/whendone.sh" sleep --dry-run >/dev/null & p=$!
 exits_within $p 6 && fail 'never fires without a task' || ok 'never fires without a task'

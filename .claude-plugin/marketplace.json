@@ -1,7 +1,9 @@
 {
   "name": "whendone",
   "description": "Marketplace for the whendone plugins (Windows and macOS).",
-  "owner": { "name": "nischal-masand" },
+  "owner": {
+    "name": "nischal-masand"
+  },
   "plugins": [
     {
       "name": "whendone",
@@ -12,11 +14,6 @@
       "name": "whendone-mac",
       "description": "Sleep or shut down a Mac once every running Claude Code task has finished.",
       "source": "./mac"
-    },
-    {
-      "name": "when-done",
-      "description": "Finish the job, optionally commit and push to git, then sleep or shut down a Mac after a countdown you can cancel.",
-      "source": "./when-done"
     }
   ]
 }

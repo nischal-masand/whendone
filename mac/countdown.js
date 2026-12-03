@@ -1,4 +1,4 @@
-// Countdown box for power.sh: a native macOS alert whose text counts down every second.
+// Countdown box for whendone.sh: a native macOS alert whose text counts down every second.
 ObjC.import('Cocoa');
 
 // args: verb ("sleep" / "shut down"), seconds, go-button label, extra note,
