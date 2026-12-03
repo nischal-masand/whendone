@@ -13,14 +13,27 @@ The Mac version is on the branch `mac-version` until it passes this test, so the
    claude plugin install whendone-mac@whendone
    ```
    Restart Claude Code.
-2. Optional dry run first, which never sleeps the Mac: `sh ~/whendone/mac/test.sh` should end with `ALL PASSED`.
+
+   **Already have `~/whendone` from an earlier test?** Update it instead, and reinstall: the plugin's version number hasn't changed, so `claude plugin update` would keep the old copy.
+   ```sh
+   cd ~/whendone && git pull
+   git config user.email 255936256+nischal-masand@users.noreply.github.com
+   claude plugin uninstall whendone-mac@whendone
+   claude plugin install whendone-mac@whendone
+   ```
+   Restart Claude Code. The second line makes your commits in this folder use your private GitHub address.
+2. Optional dry run first, which never sleeps the Mac: `sh ~/whendone/mac/test.sh` should end with `ALL PASSED`. Two countdown boxes flash up and close by themselves; that is the test clicking Cancel and Sleep now.
 3. Send Claude a prompt. While it works, `ls ~/Library/"Application Support"/whendone` shows one file; once the reply is done, it is gone.
 4. Start a longer task, then type `/whendone-sleep` in that session. A Terminal window opens with "Activated: Sleep once all Claude Code tasks finish." and shows "1 task(s) running...". When the task is done, a box appears on top: "Your Mac will sleep in 30 seconds", counting down, with **Sleep now** and **Cancel**. The Mac sleeps when it reaches zero.
    - **Cancel** is the highlighted default, so pressing Return cancels too. Click it: the Mac stays on and the watcher stops.
    - Send Claude another prompt while the box is counting: the box closes and the watcher waits again.
 5. Close the Terminal window during a countdown: nothing happens (that is the cancel).
 6. `/whendone-shutdown`: macOS asks once to let Terminal control System Events. Allow it, and the Mac shuts down after the countdown. With an unsaved document open, the app should be able to stop the shutdown.
-7. `/whendone-sleep push` in a git project: Claude commits and pushes the work first, says the commit hash, then the watcher starts.
+7. `/whendone-sleep push` in a git project: Claude commits and pushes the work first, says the commit hash, then the watcher starts. No GitHub sign-in on this Mac? Use a local stand-in remote:
+   ```sh
+   git init --bare ~/push-test.git && git clone ~/push-test.git ~/push-test && cd ~/push-test && echo hello > note.txt
+   ```
+   Open Claude Code in `~/push-test` and type `/whendone-sleep push`. Afterwards `git -C ~/push-test.git log --oneline` shows the commit, which means the push worked.
 8. Double-click `Sleep when done.command` in `~/whendone/mac` in Finder: the same Terminal window opens.
 
 Tell Claude what you saw at each step, especially anything that differs.
