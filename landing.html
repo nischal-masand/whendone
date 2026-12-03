@@ -143,6 +143,7 @@ code { font-family: var(--f-mono); font-size: .92em; }
 .ticker .a { color: var(--faint); }
 .ticker .c { color: var(--accent); }
 @keyframes tick { to { transform: translateY(-50%); } }
+.ticker-top { display: none; }
 
 /* How it works dialog */
 dialog {
@@ -180,6 +181,11 @@ dialog::backdrop { background: rgb(12 13 15 / .45); backdrop-filter: blur(3px); 
 @media (prefers-reduced-motion: reduce) { .swap > span, .win-out, .power::before, .btn { transition: none; } }
 @media (max-width: 860px) {
   .hero, .use { grid-template-columns: minmax(0, 1fr); }
+  /* Phones: the tall console gives way to the ticker, five 40px rows high */
+  .hero { gap: 1.5rem; }
+  .demo, .use .ticker { display: none; }
+  .ticker-top { display: block; height: 12.5rem; }
+  .pill { width: 100%; }
 }
 @media (max-width: 560px) {
   .rail { grid-template-columns: minmax(0, 1fr); }
@@ -221,6 +227,7 @@ dialog::backdrop { background: rgb(12 13 15 / .45); backdrop-filter: blur(3px); 
 <span class="think" id="think">✻ Thinking…</span></pre>
       </div>
     </div>
+    <div class="ticker ticker-top" id="ticker-top" aria-hidden="true"></div>
   </div>
 
   <section class="wrap sec" id="use">
@@ -317,6 +324,9 @@ dialog::backdrop { background: rgb(12 13 15 / .45); backdrop-filter: blur(3px); 
   // Prompt ticker: a second copy makes the loop seamless
   const ticker = document.getElementById('ticker');
   [...ticker.children].forEach(li => { const c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); ticker.append(c); });
+  // On phones the ticker takes the console's place in the hero (CSS picks which one shows)
+  const tickerTop = ticker.cloneNode(true); tickerTop.removeAttribute('id');
+  document.getElementById('ticker-top').append(tickerTop);
 
   // Watcher replay, looping Sleep then Shutdown
   const $ = id => document.getElementById(id);
