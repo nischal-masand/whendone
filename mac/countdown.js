@@ -17,7 +17,7 @@ ObjC.registerSubclass({
         if (left !== S.shown) { S.shown = left; S.alert.informativeText = S.text(left); }
         if (S.autoClick && !S.clicked && left <= S.secs - 1) {
           S.clicked = true;
-          S.alert.buttons.objectAtIndex(S.autoClick === 'cancel' ? 1 : 0).performClick(null);
+          S.alert.buttons.objectAtIndex(S.autoClick === 'cancel' ? 0 : 1).performClick(null);
         }
       }
     }
@@ -39,8 +39,9 @@ function run(argv) {
         autoClick: argv[4] || '', clicked: false,
         text: (left) => `Your Mac will ${verb} in ${left} second${left === 1 ? '' : 's'}.${note}` };
   alert.informativeText = S.text(secs);
-  alert.addButtonWithTitle(goLabel);  // 1000: default (Return), rightmost
-  alert.addButtonWithTitle('Cancel'); // 1001: also Esc
+  // Cancel goes first, so it is the default button (Return, rightmost): a stray key press keeps the Mac on
+  alert.addButtonWithTitle('Cancel'); // 1000
+  alert.addButtonWithTitle(goLabel);  // 1001
   alert.layout;
   alert.window.level = 3; // floating: stays above other windows
   try { app.activateIgnoringOtherApps(true); } catch (e) { try { app.activate; } catch (e2) {} }
@@ -49,9 +50,9 @@ function run(argv) {
   const timer = $.NSTimer.timerWithTimeIntervalTargetSelectorUserInfoRepeats(0.2, ticker, 'tick:', $(), true);
   $.NSRunLoop.currentRunLoop.addTimerForMode(timer, $.NSModalPanelRunLoopMode);
 
-  const r = Number(alert.runModal); // 1000 go, 1001 cancel, -1001 time ran out (abortModal)
+  const r = Number(alert.runModal); // 1000 cancel, 1001 go, -1001 time ran out (abortModal)
   timer.invalidate;
-  if (r === 1001) return 'cancel';
-  if (r === 1000 || r === -1001) return 'go';
+  if (r === 1000) return 'cancel';
+  if (r === 1001 || r === -1001) return 'go';
   return 'error';
 }

@@ -16,7 +16,7 @@ The Mac version is on the branch `mac-version` until it passes this test, so the
 2. Optional dry run first, which never sleeps the Mac: `sh ~/whendone/mac/test.sh` should end with `ALL PASSED`.
 3. Send Claude a prompt. While it works, `ls ~/Library/"Application Support"/whendone` shows one file; once the reply is done, it is gone.
 4. Start a longer task, then type `/whendone-sleep` in that session. A Terminal window opens with "Activated: Sleep once all Claude Code tasks finish." and shows "1 task(s) running...". When the task is done, a box appears on top: "Your Mac will sleep in 30 seconds", counting down, with **Sleep now** and **Cancel**. The Mac sleeps when it reaches zero.
-   - Click **Cancel** in the box: the Mac stays on and the watcher stops.
+   - **Cancel** is the highlighted default, so pressing Return cancels too. Click it: the Mac stays on and the watcher stops.
    - Send Claude another prompt while the box is counting: the box closes and the watcher waits again.
 5. Close the Terminal window during a countdown: nothing happens (that is the cancel).
 6. `/whendone-shutdown`: macOS asks once to let Terminal control System Events. Allow it, and the Mac shuts down after the countdown. With an unsaved document open, the app should be able to stop the shutdown.
