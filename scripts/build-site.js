@@ -25,5 +25,9 @@ const head = `<!doctype html>
 fs.mkdirSync('site', { recursive: true });
 // the icons sit at the site root, where browsers look for them
 for (const f of fs.readdirSync('icons')) fs.copyFileSync('icons/' + f, 'site/' + f);
-fs.writeFileSync('site/index.html', head + fs.readFileSync('landing.html', 'utf8') + '\n</body>\n</html>\n');
+// link-preview crawlers read only <head>, so lift the page's title and description up into it
+const lifted = [];
+const body = fs.readFileSync('landing.html', 'utf8').replace(/^(<title>.*<\/title>|<meta name="description".*>)\r?\n/gm, (_, tag) => (lifted.push(tag), ''));
+if (lifted.length !== 2) throw new Error('landing.html: expected a <title> and a description <meta>');
+fs.writeFileSync('site/index.html', head.replace('</head>', lifted.join('\n') + '\n</head>') + body + '\n</body>\n</html>\n');
 console.log('Built site/index.html');
