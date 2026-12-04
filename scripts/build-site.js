@@ -9,6 +9,15 @@ const head = `<!doctype html>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://whendone.vercel.app/">
+<meta property="og:title" content="whendone: sleep or shut down when Claude is done">
+<meta property="og:description" content="A Claude Code plugin that sleeps or shuts down your Mac or PC once every running task has finished.">
+<meta property="og:image" content="https://whendone.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sleep or shut down when Claude is done. The whendone watcher counting down to sleep.">
+<meta name="twitter:card" content="summary_large_image">
 <style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
