@@ -16,7 +16,7 @@ const head = `<!doctype html>
 <meta property="og:image" content="https://whendone.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Sleep or shut down when Claude is done, above design prompts that each end in /whendone-sleep or /whendone-shutdown.">
+<meta property="og:image:alt" content="Sleep or shut down when Claude is done, above design and video prompts that each end in /whendone-sleep or /whendone-shutdown.">
 <meta name="twitter:card" content="summary_large_image">
 <style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>

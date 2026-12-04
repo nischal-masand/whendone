@@ -186,7 +186,7 @@ dialog::backdrop { background: rgb(12 13 15 / .45); backdrop-filter: blur(3px); 
     animation-delay: calc(.06s + var(--i, 0) * .09s);
   }
   .win[data-state="asleep"] .power::before { animation: breathe 3.6s ease-in-out infinite; }
-  .ticker ul { animation: tick 32s linear infinite; }
+  .ticker ul { animation: tick 48s linear infinite; }
   .ticker:hover ul { animation-play-state: paused; }
   dialog[open] { animation: pop .35s var(--ease); }
   @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
@@ -268,9 +268,13 @@ dialog::backdrop { background: rgb(12 13 15 / .45); backdrop-filter: blur(3px); 
       <div class="ticker rise" style="--i:2" aria-label="Example prompts, each followed by a queued command">
         <ul id="ticker">
           <li><span class="p">&gt; audit the design system for unused tokens</span><span class="a">  → </span><span class="c">/whendone-sleep</span></li>
-          <li><span class="p">&gt; sync the button variants from Figma to code</span><span class="a">  → </span><span class="c">/whendone-shutdown</span></li>
+          <li><span class="p">&gt; render the product launch video in 4K</span><span class="a">  → </span><span class="c">/whendone-shutdown</span></li>
+          <li><span class="p">&gt; sync the button variants from Figma to code</span><span class="a">  → </span><span class="c">/whendone-sleep</span></li>
+          <li><span class="p">&gt; add captions to every clip in /footage</span><span class="a">  → </span><span class="c">/whendone-shutdown</span></li>
           <li><span class="p">&gt; build the settings screen from the Figma file</span><span class="a">  → </span><span class="c">/whendone-sleep</span></li>
-          <li><span class="p">&gt; check every component for contrast and focus states</span><span class="a">  → </span><span class="c">/whendone-shutdown</span></li>
+          <li><span class="p">&gt; cut the demo recording into 15-second social clips</span><span class="a">  → </span><span class="c">/whendone-shutdown</span></li>
+          <li><span class="p">&gt; check every component for contrast and focus states</span><span class="a">  → </span><span class="c">/whendone-sleep</span></li>
+          <li><span class="p">&gt; export the motion graphics as Lottie and MP4</span><span class="a">  → </span><span class="c">/whendone-shutdown</span></li>
           <li><span class="p">&gt; turn the spacing scale into CSS variables</span><span class="a">  → </span><span class="c">/whendone-sleep</span></li>
           <li><span class="p">&gt; export the icon set from Figma as SVG components</span><span class="a">  → </span><span class="c">/whendone-shutdown</span></li>
           <li><span class="p">&gt; fix the type ramp drift between Figma and the app</span><span class="a">  → </span><span class="c">/whendone-sleep</span></li>
